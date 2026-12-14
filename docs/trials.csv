@@ -1,0 +1,1 @@
+timestamp,experiment,session,device_alias,source,intervention,independent_verification,label,sent,replies,mean_rtt_ms,loss_percent,reachability,gateway,dns,tcp,observed,baseline,rank1,rank2,rank3,evidence,elapsed_ms,steps,manual_restore,notes
