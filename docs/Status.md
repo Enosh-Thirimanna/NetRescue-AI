@@ -24,3 +24,7 @@ Waterfall gives clear sign-off but delays usability feedback. Prototyping clarif
 
 ## Expo gate
 A4 portrait with title, student details, 2–3 problem points, 2–4 solution points, actual stack, verified features and outcomes, tested QR to accessible GitHub or demo. Bring name board, charged laptop, charger, local test service and backup recording. Demonstrate normal operation, manual service stop, incident, evidence, recommendation, manual restoration and history. Check access while signed out.
+
+## 14 December • 0.2 review
+Windows 10 build 19045, 3823 MB physical RAM, Python 3.15 x64, Git 2.55.0 and VS Code 1.150.0 reported. Use a local service instead of a VM initially. Preview covers FR1 and part of FR2. Removal is limited by foreign keys. Add archival and pause before storing live history. Pending Windows review, real network experiments and packaging. Next task after review is background collection.
+Linux Python 3.12.16 and Qt bindings 6.12.1 offscreen tests passed for account creation, navigation, logout, role restrictions, device validation, duplicate rejection and editing. Storage smoke test passed. Windows launcher unverified.
