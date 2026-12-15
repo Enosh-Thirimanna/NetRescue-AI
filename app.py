@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QLineEdit, QFormLayout, QDialog, QComboBox, QSpinBox, QTableWidget,
     QTableWidgetItem, QHeaderView, QMessageBox, QAbstractItemView)
 from PySide6.QtCore import Qt
+from monitor import Monitor, show_monitor
 from storage import open_database
 from accounts import initialize, register, login, save_device
 
@@ -61,6 +62,8 @@ class Window(QWidget):
         super().__init__()
         self.db = db
         initialize(db)
+        self.monitor = Monitor(self)
+        QApplication.instance().aboutToQuit.connect(self.monitor.stop)
         self.setWindowTitle('NetRescue AI   •   Desktop preview')
         self.resize(1010, 625)
         self.root = QHBoxLayout(self)
@@ -68,6 +71,7 @@ class Window(QWidget):
         self.auth()
 
     def clear(self):
+        self.monitor.refresh = None
         while self.root.count():
             w = self.root.takeAt(0).widget()
             w.hide()
@@ -76,6 +80,7 @@ class Window(QWidget):
     def auth(self, technician=False):
         self.clear()
         if not technician:
+            self.monitor.stop()
             self.role = None
         first = not self.db.execute('SELECT 1 FROM users').fetchone()
         create = first or technician
@@ -85,7 +90,7 @@ class Window(QWidget):
         label(left,'Your local network workspace','heading')
         label(left,'Register the devices you manage. Your inventory stays on this computer.')
         left.addStretch()
-        label(left,'DESKTOP   /   0.2')
+        label(left,'DESKTOP   /   0.3')
         box = panel(self.root)
         box.addStretch()
         label(box,'Add technician' if technician else 'Create administrator' if first else 'Welcome back','heading')
@@ -127,7 +132,7 @@ class Window(QWidget):
         nav = panel(self.root,'rail')
         nav.parentWidget().setFixedWidth(215)
         label(nav,'NetRescue AI','brand')
-        for item in ['Overview','Devices','Help']:
+        for item in ['Overview','Devices','Live monitoring','History','Help']:
             button(nav,item,lambda s=item:self.page(s),'nav' if section!=item else '')
         nav.addStretch()
         label(nav,self.user+'  /  '+self.role)
@@ -142,15 +147,17 @@ class Window(QWidget):
             label(stats,str(len(rows))+' registered','heading')
             label(stats,str(self.db.execute('SELECT COUNT(*) FROM measurements').fetchone()[0])+' measurements','heading')
             info = panel(box)
-            label(info,'Monitoring is not running','heading')
-            label(info,'This preview saves device details only. No network tests have run. Device health is unknown.','muted')
+            label(info,'Monitoring active' if self.monitor.timer.isActive() else 'Monitoring stopped','heading')
+            button(info,'Live monitoring',lambda:self.page('Live monitoring'))
             if self.role=='Admin':
                 button(info,'Add a device',self.edit)
             button(info,'View devices',lambda:self.page('Devices'))
             box.addStretch()
+        elif section in ('Live monitoring','History'):
+            show_monitor(self,box,label,button,section=='History')
         elif section=='Help':
             label(box,'Getting started','heading')
-            label(box,'1. An administrator registers an authorized device by IP address or hostname.\n\n2. Leave the port unset unless you need a specific TCP service. The interval is saved for future monitoring.\n\n3. Technicians can view and search devices. Only administrators can change records.\n\n4. Keep your administrator password safe. This preview has no password reset.')
+            label(box,'1. An administrator registers an authorized device by IP address or hostname.\n\n2. Leave the port unset unless you need a specific TCP service. Choose Live monitoring and press Start monitoring.\n\n3. Technicians can view and search devices. Only administrators can change records.\n\n4. Keep your administrator password safe. This preview has no password reset.')
             label(box,'Local database: '+self.db.execute('PRAGMA database_list').fetchone()[2],'muted')
             box.addStretch()
         else:
@@ -192,6 +199,7 @@ class Window(QWidget):
                 if QMessageBox.question(self,'Remove device','Remove this device from the inventory?') == QMessageBox.Yes:
                     try:
                         with self.db:
+                            self.monitor.jobs.pop(row[0],None)
                             self.db.execute('DELETE FROM endpoints WHERE id=?',(row[0],))
                         self.page('Devices')
                     except sqlite3.Error:
@@ -228,6 +236,11 @@ class Window(QWidget):
         error = label(box,'Only register devices you are authorized to manage.','muted')
         def save():
             try:
+                if row and (host.text().strip().lower()!=row[2] or port.value()!=row[3]) and self.db.execute('SELECT 1 FROM measurements WHERE endpoint_id=?',(row[0],)).fetchone():
+                    raise ValueError('Pause this device and add a separate address to preserve history.')
+                if row:
+                    self.monitor.jobs.pop(row[0],None)
+                    self.monitor.due.pop(row[0],None)
                 save_device(self.db,self.role,(name.text(),host.text(),port.value(),kind.currentText(),interval.value()),row[0] if row else None)
                 dialog.accept()
             except (ValueError,sqlite3.Error) as exc:

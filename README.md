@@ -1,7 +1,7 @@
-# NetRescue AI • Windows desktop preview 0.2
+# NetRescue AI • Windows desktop preview 0.3
 T.H.D Enosh Kavishka • 2022/ICTS/33 • University of Vavuniya • TICT3153
 
-This milestone lets a technician review a small authorized device inventory. It does not send network probes. Monitoring, diagnosis, incidents, exports, packaging and field evaluation are pending.
+Open Live monitoring and start checks on authorized devices. Two workers measure five ping attempts and an optional TCP connection. Loss uses valid attempts only. RTT averages replies, counting Windows <1 ms as 1 ms. English ping output expected. Unknown or blocked ICMP does not prove device failure. Stop or sign out to end sampling. History shows the latest 100 stored samples. Reopen Overview to update counts.
 
 ## Windows 10 x64 development launch
 Extract the whole ZIP. In the NetRescue folder double-click Start.cmd. The first run uses the installed Python 3.15 launcher, creates a private virtual environment and downloads Qt Essentials from PyPI. Leave the console open. Subsequent launches reuse this environment. No VM, external database or admin rights required. This is a source preview, not an installer.
@@ -26,19 +26,5 @@ app.py renders the Qt views. accounts.py validates local accounts and device inp
     .venv\Scripts\python test_preview.py
     .venv\Scripts\python storage.py
 
-## Keep the incremental Git history
-Before editing files, run from the extracted NetRescue directory in CMD. This creates a sibling working copy. Use it for subsequent changes. Do not run git init or commit the bundle.
-
-    git clone -b main history.bundle ..\NetRescue-work
-    cd ..\NetRescue-work
-    git remote remove origin
-    git log --oneline
-    git status
-    Start.cmd
-
-The local commits identify Codex as author. No GitHub repository was created. After creating an empty repository and checking the URL, replace YOUR_USER with your GitHub username.
-
-    git remote add origin https://github.com/YOUR_USER/netrescue-ai.git
-    git push -u origin main
-
-Review the scope, dated plan, evaluation protocol and initial SRS in docs. PySide6 Essentials and its shiboken6 dependency are used for development. Review Qt licensing and include applicable third-party notices before distribution.
+## Monitoring verification
+Run .venv\Scripts\python -m unittest test_preview test_monitor. Compare loopback with ping -n 5 127.0.0.1 and check saved history after restart. Pause devices with history instead of removing them. Charts and alerts remain pending.

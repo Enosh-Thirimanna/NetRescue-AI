@@ -28,3 +28,4 @@ A4 portrait with title, student details, 2–3 problem points, 2–4 solution po
 ## 14 December • 0.2 review
 Windows 10 build 19045, 3823 MB physical RAM, Python 3.15 x64, Git 2.55.0 and VS Code 1.150.0 reported. Use a local service instead of a VM initially. Preview covers FR1 and part of FR2. Removal is limited by foreign keys. Add archival and pause before storing live history. Pending Windows review, real network experiments and packaging. Next task after review is background collection.
 Linux Python 3.12.16 and Qt bindings 6.12.1 offscreen tests passed for account creation, navigation, logout, role restrictions, device validation, duplicate rejection and editing. Storage smoke test passed. Windows launcher unverified.
+Day 02 • Rebuilt monitoring from 7f95bca. Five Linux offscreen tests passed including simulated ping samples and a real loopback TCP connection. Windows ping verification pending.
