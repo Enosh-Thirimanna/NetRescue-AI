@@ -13,3 +13,20 @@ CREATE TABLE IF NOT EXISTS measurements(
  CHECK((replies=0 AND mean_ms IS NULL) OR (replies>0 AND mean_ms IS NOT NULL))
 );
 CREATE INDEX IF NOT EXISTS history ON measurements(endpoint_id,observed_utc);
+
+CREATE TABLE IF NOT EXISTS alert_limits(
+ id INTEGER PRIMARY KEY CHECK(id=1), latency INTEGER CHECK(latency BETWEEN 1 AND 60000),
+ loss INTEGER CHECK(loss BETWEEN 1 AND 80));
+INSERT OR IGNORE INTO alert_limits VALUES(1,150,20);
+CREATE TABLE IF NOT EXISTS incidents(
+ id INTEGER PRIMARY KEY, endpoint INTEGER NOT NULL REFERENCES endpoints(id),
+ kind TEXT NOT NULL, severity TEXT NOT NULL, threshold INTEGER NOT NULL,
+ opened TEXT NOT NULL, recovered TEXT, first_sample INTEGER REFERENCES measurements(id),
+ latest INTEGER REFERENCES measurements(id), failures INTEGER NOT NULL DEFAULT 2);
+CREATE UNIQUE INDEX IF NOT EXISTS ongoing ON incidents(endpoint,kind) WHERE recovered IS NULL;
+CREATE TABLE IF NOT EXISTS streaks(
+ endpoint INTEGER REFERENCES endpoints(id), kind TEXT, previous INTEGER REFERENCES measurements(id),
+ PRIMARY KEY(endpoint,kind));
+CREATE TABLE IF NOT EXISTS skipped_checks(
+ sample INTEGER REFERENCES measurements(id), check_name TEXT, reason TEXT,
+ PRIMARY KEY(sample,check_name));

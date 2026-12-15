@@ -1,4 +1,4 @@
-# NetRescue AI • Windows desktop preview 0.3
+# NetRescue AI • Windows desktop preview 0.4
 T.H.D Enosh Kavishka • 2022/ICTS/33 • University of Vavuniya • TICT3153
 
 Open Live monitoring and start checks on authorized devices. Two workers measure five ping attempts and an optional TCP connection. Loss uses valid attempts only. RTT averages replies, counting Windows <1 ms as 1 ms. English ping output expected. Unknown or blocked ICMP does not prove device failure. Stop or sign out to end sampling. History shows the latest 100 stored samples. Reopen Overview to update counts.
@@ -28,3 +28,32 @@ app.py renders the Qt views. accounts.py validates local accounts and device inp
 
 ## Monitoring verification
 Run .venv\Scripts\python -m unittest test_preview test_monitor. Compare loopback with ping -n 5 127.0.0.1 and check saved history after restart. Pause devices with history instead of removing them. Charts and alerts remain pending.
+
+## 0.4 • Incident dashboard
+
+Close the application and back up %LOCALAPPDATA%\NetRescueAI\network.sqlite before upgrading.
+Copy app.py, monitor.py, incidents.py, schema.sql, test_incidents.py and README.md into the existing repository.
+Start.cmd adds tables on launch. Existing history stays intact. Only new samples trigger incidents.
+Run .venv\Scripts\python -m unittest after setup.
+
+Start monitoring. The navigation count shows open incidents. Open Incidents and choose Open, Recovered or All.
+Select a row for first failure and latest supporting evidence in local time. Failures counts abnormal samples.
+Two consecutive abnormal samples open one incident per device and condition. Two healthy samples for that
+condition mark observed recovery. Monitoring does not repair devices. Pausing or stopping adds no samples.
+Incomplete ping samples interrupt ping streaks. Missing TCP results interrupt TCP streaks.
+Skipped checks are logged separately in SQLite. No ping reply is a critical symptom, not proof of an outage.
+No replies suspend latency and partial-loss evaluation. TCP is evaluated independently when configured.
+Admin defaults are 150 ms and 20% loss, inclusive. Five pings give partial loss steps of 20% up to 80%.
+Edits apply to new incidents. Open incidents retain original limits. Technicians can inspect results.
+
+### Manual Windows test on your laptop
+Use a free local port such as 8765. Add 127.0.0.1 with TCP port 8765 and interval 30 seconds.
+Leave the service stopped. After two failed samples check for one TCP failure.
+In a second CMD run the following from an empty temporary directory.
+
+    mkdir "%TEMP%\NetRescueDemo"
+    cd /d "%TEMP%\NetRescueDemo"
+    py -m http.server 8765 --bind 127.0.0.1
+
+After two successful samples check Recovered. Stop monitoring, then press Ctrl+C in the server window.
+Restart the app and confirm the recovered incident is still listed. This test uses real local monitoring history.

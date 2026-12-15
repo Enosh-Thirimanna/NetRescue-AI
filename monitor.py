@@ -1,3 +1,4 @@
+import incidents
 import os, re, socket, subprocess, threading, time, sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -95,7 +96,9 @@ class Monitor:
                 row=job.result()
                 if row:
                     with self.db:
-                        self.db.execute('INSERT INTO measurements(endpoint_id,observed_utc,sent,replies,mean_ms,tcp_ok) VALUES(?,?,?,?,?,?)',(key,*row))
+                        incidents.record(self.db,key,row)
+                    if hasattr(self,"badge") and self.badge:
+                        self.badge.setText(f"Incidents ({incidents.count(self.db)})")
                     if self.refresh:
                         self.refresh()
             now=time.monotonic()

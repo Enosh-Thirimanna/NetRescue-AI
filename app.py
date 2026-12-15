@@ -1,3 +1,4 @@
+import incidents
 import os
 import sqlite3
 import sys
@@ -72,6 +73,7 @@ class Window(QWidget):
 
     def clear(self):
         self.monitor.refresh = None
+        self.monitor.badge = None
         while self.root.count():
             w = self.root.takeAt(0).widget()
             w.hide()
@@ -130,10 +132,14 @@ class Window(QWidget):
     def page(self, section='Overview'):
         self.clear()
         nav = panel(self.root,'rail')
+        nav.setSpacing(7)
         nav.parentWidget().setFixedWidth(215)
         label(nav,'NetRescue AI','brand')
-        for item in ['Overview','Devices','Live monitoring','History','Help']:
-            button(nav,item,lambda s=item:self.page(s),'nav' if section!=item else '')
+        for item in ['Overview','Devices','Live monitoring','Incidents','History','Help']:
+            link = button(nav,item,lambda s=item:self.page(s),'nav' if section!=item else '')
+            if item == "Incidents":
+                self.monitor.badge = link
+                link.setText(f"Incidents ({incidents.count(self.db)})")
         nav.addStretch()
         label(nav,self.user+'  /  '+self.role)
         if self.role=='Admin':
@@ -155,6 +161,8 @@ class Window(QWidget):
             box.addStretch()
         elif section in ('Live monitoring','History'):
             show_monitor(self,box,label,button,section=='History')
+        elif section=="Incidents":
+            incidents.dashboard(self,box,label,button)
         elif section=='Help':
             label(box,'Getting started','heading')
             label(box,'1. An administrator registers an authorized device by IP address or hostname.\n\n2. Leave the port unset unless you need a specific TCP service. Choose Live monitoring and press Start monitoring.\n\n3. Technicians can view and search devices. Only administrators can change records.\n\n4. Keep your administrator password safe. This preview has no password reset.')
