@@ -151,3 +151,11 @@ def dashboard(w, box, label, button):
             configure(db,w.role,*(f.value() for f in fields))
             hint.setText('Saved. Open incidents retain their original thresholds.')
         button(options,'Save limits',save)
+    def diagnose():
+        from diagnosis import show
+        if table.currentRow()<0:
+            return detail.setText('Choose an incident first.')
+        key=rows[table.currentRow()][0]
+        device=db.execute('SELECT endpoint FROM incidents WHERE id=?',(key,)).fetchone()[0]
+        show(w,device,key)
+    button(box,'Guided diagnosis  •  selected incident',diagnose)

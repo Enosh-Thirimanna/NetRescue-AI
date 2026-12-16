@@ -65,7 +65,7 @@ class Window(QWidget):
         initialize(db)
         self.monitor = Monitor(self)
         QApplication.instance().aboutToQuit.connect(self.monitor.stop)
-        self.setWindowTitle('NetRescue AI   •   Desktop preview')
+        self.setWindowTitle('NetRescue AI   •   Desktop preview 0.5')
         self.resize(1010, 625)
         self.root = QHBoxLayout(self)
         self.root.setContentsMargins(0,0,0,0)
@@ -165,6 +165,7 @@ class Window(QWidget):
             incidents.dashboard(self,box,label,button)
         elif section=='Help':
             label(box,'Getting started','heading')
+            label(box,'Select an incident or a live device, then choose Guided diagnosis. Run checks, inspect evidence and save a review. Paused devices allow history only.')
             label(box,'1. An administrator registers an authorized device by IP address or hostname.\n\n2. Leave the port unset unless you need a specific TCP service. Choose Live monitoring and press Start monitoring.\n\n3. Technicians can view and search devices. Only administrators can change records.\n\n4. Keep your administrator password safe. This preview has no password reset.')
             label(box,'Local database: '+self.db.execute('PRAGMA database_list').fetchone()[2],'muted')
             box.addStretch()
@@ -244,7 +245,7 @@ class Window(QWidget):
         error = label(box,'Only register devices you are authorized to manage.','muted')
         def save():
             try:
-                if row and (host.text().strip().lower()!=row[2] or port.value()!=row[3]) and self.db.execute('SELECT 1 FROM measurements WHERE endpoint_id=?',(row[0],)).fetchone():
+                if row and (host.text().strip().lower()!=row[2] or port.value()!=row[3]) and self.db.execute('SELECT 1 FROM measurements WHERE endpoint_id=? UNION ALL SELECT 1 FROM diagnoses WHERE device=?',(row[0],row[0])).fetchone():
                     raise ValueError('Pause this device and add a separate address to preserve history.')
                 if row:
                     self.monitor.jobs.pop(row[0],None)

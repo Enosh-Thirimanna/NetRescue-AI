@@ -30,3 +30,11 @@ CREATE TABLE IF NOT EXISTS streaks(
 CREATE TABLE IF NOT EXISTS skipped_checks(
  sample INTEGER REFERENCES measurements(id), check_name TEXT, reason TEXT,
  PRIMARY KEY(sample,check_name));
+
+CREATE TABLE IF NOT EXISTS diagnoses(
+ id INTEGER PRIMARY KEY, device INTEGER NOT NULL REFERENCES endpoints(id),
+ incident INTEGER REFERENCES incidents(id), checked TEXT NOT NULL, operator TEXT NOT NULL,
+ evidence TEXT NOT NULL, result TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS reviews(
+ id INTEGER PRIMARY KEY, diagnosis INTEGER NOT NULL REFERENCES diagnoses(id),
+ reviewed TEXT NOT NULL, operator TEXT NOT NULL, decision TEXT NOT NULL, note TEXT NOT NULL);

@@ -152,6 +152,12 @@ def show_monitor(w,box,label,button,history):
                 m.start()
             w.page('Live monitoring')
         button(box,'Stop monitoring' if m.timer.isActive() else 'Start monitoring',toggle)
+        def diagnose():
+            from diagnosis import show
+            if table.currentRow()<0:
+                return note.setText("Select a device first.")
+            show(w,keys[table.currentRow()])
+        button(box,"Guided diagnosis  •  selected device",diagnose)
         def pause():
             if table.currentRow()<0:
                 return note.setText('Select a device first.')

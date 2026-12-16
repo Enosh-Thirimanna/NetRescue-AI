@@ -1,5 +1,28 @@
-# NetRescue AI • Windows desktop preview 0.4
+# NetRescue AI • Windows desktop preview 0.5
 T.H.D Enosh Kavishka • 2022/ICTS/33 • University of Vavuniya • TICT3153
+## 0.5 • Guided diagnosis
+
+This Windows source preview uses explicit rules. It does not train a model, change network settings or restart services.
+For an existing 0.4 install, close the app and copy network.sqlite from %LOCALAPPDATA%\NetRescueAI to a private backup folder.
+Copy only README.md, app.py, checks.py, diagnosis.py, incidents.py, monitor.py, schema.sql and test_diagnosis.py from the archive into the repository.
+Keep .git and .venv. Start.cmd adds the diagnosis and review tables on launch. Run .venv\Scripts\python -m unittest to test with temporary data.
+
+1. Select a row in Incidents (including Recovered) or Live monitoring. Open Guided diagnosis.
+2. Leave comparisons empty for the first check. Optional reference checks connect only to an explicitly selected registered service.
+   For a hostname with a port, select a known IP only if it is the same authorized service, registered separately on the same port.
+3. Run checks. A separate Python process has a 30-second deadline. Adapter and first active IPv4 gateway context use Windows PowerShell.
+   Loopback skips these checks. Name lookup uses the first resolved address. A single ping is not a loss estimate.
+   A reference is supporting context and may use a different route. A missing check cannot prove failure.
+4. Compare the original incident and fresh observations. Review hypotheses in suggested check order. Confirm, reject or mark unsure and record your own observation.
+   Review history is local. Device history includes all checks for the device. Incident history filters by ID.
+   Monitoring alone changes recovery status. A diagnosis is a separate snapshot. Paused devices allow history only.
+5. For the local experiment, select the recovered Test Server on 127.0.0.1 port 8765. With the demo listener stopped, run checks.
+   A refusal suggests checking the listener first. Start the server using the manual test below and run checks again.
+   Expect a successful connection. Close and reopen the app to confirm both runs remain. Do not expose private evidence in public commits.
+
+Known limits: English ping parsing, no route-specific gateway selection, no definitive cause inferred from a timeout alone.
+Checks are for authorized machines only. Rule tests are separate from the seven-condition field evaluation in docs/Evaluation.md.
+
 
 Open Live monitoring and start checks on authorized devices. Two workers measure five ping attempts and an optional TCP connection. Loss uses valid attempts only. RTT averages replies, counting Windows <1 ms as 1 ms. English ping output expected. Unknown or blocked ICMP does not prove device failure. Stop or sign out to end sampling. History shows the latest 100 stored samples. Reopen Overview to update counts.
 
@@ -27,9 +50,9 @@ app.py renders the Qt views. accounts.py validates local accounts and device inp
     .venv\Scripts\python storage.py
 
 ## Monitoring verification
-Run .venv\Scripts\python -m unittest test_preview test_monitor. Compare loopback with ping -n 5 127.0.0.1 and check saved history after restart. Pause devices with history instead of removing them. Charts and alerts remain pending.
+Run .venv\Scripts\python -m unittest test_preview test_monitor. Compare loopback with ping -n 5 127.0.0.1 and check saved history after restart. Pause devices with history instead of removing them. Charts remain pending.
 
-## 0.4 • Incident dashboard
+## Previous release 0.4 • Incident dashboard
 
 Close the application and back up %LOCALAPPDATA%\NetRescueAI\network.sqlite before upgrading.
 Copy app.py, monitor.py, incidents.py, schema.sql, test_incidents.py and README.md into the existing repository.
