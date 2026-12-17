@@ -65,7 +65,7 @@ class Window(QWidget):
         initialize(db)
         self.monitor = Monitor(self)
         QApplication.instance().aboutToQuit.connect(self.monitor.stop)
-        self.setWindowTitle('NetRescue AI   •   Desktop preview 0.5')
+        self.setWindowTitle('NetRescue AI   •   Desktop preview 0.6')
         self.resize(1010, 625)
         self.root = QHBoxLayout(self)
         self.root.setContentsMargins(0,0,0,0)
@@ -132,10 +132,10 @@ class Window(QWidget):
     def page(self, section='Overview'):
         self.clear()
         nav = panel(self.root,'rail')
-        nav.setSpacing(7)
+        nav.setSpacing(4)
         nav.parentWidget().setFixedWidth(215)
         label(nav,'NetRescue AI','brand')
-        for item in ['Overview','Devices','Live monitoring','Incidents','History','Help']:
+        for item in ['Overview','Devices','Live monitoring','Incidents','History','Reports','Help']:
             link = button(nav,item,lambda s=item:self.page(s),'nav' if section!=item else '')
             if item == "Incidents":
                 self.monitor.badge = link
@@ -163,6 +163,9 @@ class Window(QWidget):
             show_monitor(self,box,label,button,section=='History')
         elif section=="Incidents":
             incidents.dashboard(self,box,label,button)
+        elif section=='Reports':
+            from reports import dashboard
+            dashboard(self,box,label,button)
         elif section=='Help':
             label(box,'Getting started','heading')
             label(box,'Select an incident or a live device, then choose Guided diagnosis. Run checks, inspect evidence and save a review. Paused devices allow history only.')

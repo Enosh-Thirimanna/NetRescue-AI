@@ -1,6 +1,28 @@
-# NetRescue AI • Windows desktop preview 0.5
+# NetRescue AI • Windows desktop preview 0.6
 T.H.D Enosh Kavishka • 2022/ICTS/33 • University of Vavuniya • TICT3153
-## 0.5 • Guided diagnosis
+
+## 0.6 • Reports and resolution history
+
+Close NetRescue and back up %LOCALAPPDATA%\NetRescueAI\network.sqlite outside the Git repository.
+For a 0.5 upgrade copy README.md, app.py, schema.sql, reports.py and test_reports.py into the project root.
+Run .venv\Scripts\python -m unittest, then Start.cmd. New tables and indexes are added on launch.
+
+Open Reports. Set the local date range (inclusive, initially one month through today), device and state.
+Each incident occupies one row with its linked runs and reviews. Independent device checks have their own rows.
+The date filter uses incident opening or manual run time. Later notes and reviews stay with that row.
+Select a row to read the initial sample, diagnosis, guidance, reviews and technician timeline.
+Use Refresh to take a fresh snapshot before export. Save draft notes before changing rows or filters.
+
+Administrators and technicians can acknowledge once, add notes and close a recovered incident with a resolution.
+Only close after reviewing the evidence. Closure is final in this preview. Acknowledged incidents remain active.
+Monitoring still labels technical status Open or Recovered in Incidents. Reports shows the workflow state,
+including Closed. Seconds to recovery and closure are measured separately from incident opening.
+
+Export filtered CSV writes the displayed snapshot to a new UTF-8 file. Use a new filename for each export.
+Potential spreadsheet formulas are prefixed with an apostrophe. The file includes private addresses and notes.
+Keep it outside Git and anonymize before sharing. Large histories may take time to load.
+
+## Previous release 0.5 • Guided diagnosis
 
 This Windows source preview uses explicit rules. It does not train a model, change network settings or restart services.
 For an existing 0.4 install, close the app and copy network.sqlite from %LOCALAPPDATA%\NetRescueAI to a private backup folder.

@@ -38,3 +38,13 @@ CREATE TABLE IF NOT EXISTS diagnoses(
 CREATE TABLE IF NOT EXISTS reviews(
  id INTEGER PRIMARY KEY, diagnosis INTEGER NOT NULL REFERENCES diagnoses(id),
  reviewed TEXT NOT NULL, operator TEXT NOT NULL, decision TEXT NOT NULL, note TEXT NOT NULL);
+
+CREATE TABLE IF NOT EXISTS incident_actions(
+ id INTEGER PRIMARY KEY,
+ incident INTEGER NOT NULL REFERENCES incidents(id),
+ action TEXT NOT NULL CHECK(action IN ('Acknowledge','Note','Close')),
+ operator TEXT NOT NULL, stamp TEXT NOT NULL, note TEXT NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS once_per_incident ON incident_actions(incident,action)
+ WHERE action!='Note';
+CREATE INDEX IF NOT EXISTS diagnosis_incident ON diagnoses(incident);
+CREATE INDEX IF NOT EXISTS review_run ON reviews(diagnosis);
